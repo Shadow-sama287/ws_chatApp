@@ -5,19 +5,23 @@ interface HeaderProps {
 
 function Header({ isConnected, currentRoom }: HeaderProps) {
     return (
-        <div className="h-full px-6 flex items-center justify-between bg-white/5 border-b border-white/10 backdrop-blur-xl">
-            <div className="font-semibold text-[15px]">
-                {currentRoom ? `# ${currentRoom}` : "No Room"}
+        <div className="flex items-center justify-between px-5 py-3 border-b border-(--border)] bg-(--bg-panel)]">
+
+            {/* Left: Room name */}
+            <div className="text-(--text-main)] text-[15px] tracking-wide">
+                {currentRoom
+                    ? <><span className="text-(--text-muted)]"># </span>{currentRoom}</>
+                    : <span className="text-(--text-muted)]">no room</span>
+                }
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-medium">
-                <span
-                    className={`w-2 h-2 rounded-full shadow-[0_0_8px_currentColor] animate-pulse ${isConnected ? "bg-green-500 text-green-500" : "bg-red-500 text-red-500"}`}
-                />
-                <span className={isConnected ? "text-green-500" : "text-red-500"}>
-                    {isConnected ? "Connected" : "Disconnected"}
+            {/* Right: Connection status */}
+            <div className="text-[13px] tracking-wide">
+                <span className={isConnected ? "text-(--text-main)]" : "text-(--text-muted)]"}>
+                    {isConnected ? "● online" : "○ offline"}
                 </span>
             </div>
+
         </div>
     );
 }

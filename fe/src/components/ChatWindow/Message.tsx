@@ -7,27 +7,45 @@ interface MessageProps {
 }
 
 function Message({ text, sender, timestamp, isMe, isSystem }: MessageProps) {
+
     if (isSystem) {
         return (
-            <div className="text-center p-2 text-xs text-slate-500 italic animate-pulse">
-                {text}
+            <div className="text-center py-1 text-[12px] text-(--text-muted)] italic">
+                — {text} —
             </div>
-        )
-    };
+        );
+    }
 
-    const timeString = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const timeString = new Date(timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+
+    const bubbleClass = isMe
+        ? "bg-(--accent-bg)] text-(--accent-fg)]"
+        : "bg-(--bg-panel)] text-(--text-main)] border border-(--border)]";
 
     return (
-        <div className={`flex mb-3 items-end animate-slide-up ${isMe ? 'justify-end' : 'justify-start'}`}>
+        <div className={`animate-slide-up flex mb-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
 
-            <div className={`max-w-[80%] px-4 py-2.5 ${isMe ? 'bg-linear-to-br from-violet-600 to-blue-500 text-white rounded-[16px_16px_4px_16px]' : 'bg-white/10 text-slate-200 border border-white/10 rounded-[16px_16px_16px_4px]'}`}>
-                {!isMe && <div className="text-[10px] font-bold text-violet-400">{sender}</div>}
-                <p className="text-sm leading-snug wrap-break-word m-0">{text}</p>
-                <span className="text-[10px] block text-right mt-1 opacity-50">{timeString}</span>
+            <div className={`max-w-[75%] px-3 py-2 rounded-[3px] text-[15px] leading-snug ${bubbleClass}`}>
+
+                {/* Sender label — only on received messages */}
+                {!isMe && (
+                    <div className="text-[11px] text-(--text-muted)] mb-0.5 tracking-wide">
+                        {sender}
+                    </div>
+                )}
+
+                <p className="m-0 wrap-words">{text}</p>
+
+                <span className="block text-right text-[11px] mt-1 opacity-40">
+                    {timeString}
+                </span>
+
             </div>
-
         </div>
-    )
+    );
 }
 
 export default Message;

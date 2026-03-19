@@ -9,28 +9,50 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
     const [inputValue, setInputValue] = useState<string>("");
 
     return (
-        <div className="p-4 border-t border-white/10 bg-white/5 backdrop-blur-md">
+        <div className="shrink-0 px-4 py-3 border-t border-(--border)] bg-(--bg-panel)]">
 
-            <form onSubmit={(e) => {
-                e.preventDefault();
-                if (!inputValue.trim()) return;
-                onSendMessage(inputValue.trim());
-                setInputValue("");
-            }}
-                className="flex gap-3 items-center">
-                <input type="text"
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!inputValue.trim()) return;
+                    onSendMessage(inputValue.trim());
+                    setInputValue("");
+                }}
+                className="flex gap-2 items-center"
+            >
+                <input
+                    type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     disabled={disabled}
-                    placeholder={disabled ? "Join a room first..." : "Type your message..."}
-                    className="flex-1 px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-slate-200 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed" />
+                    placeholder={disabled ? "join a room first..." : "type a message..."}
+                    className="
+                        flex-1 px-3 py-2
+                        bg-(--bg-card)]
+                        border border-(--border)]
+                        focus:border-(--border-hi)]
+                        rounded-[3px]
+                        text-(--text-main)] text-[15px]
+                        outline-none transition-colors
+                        disabled:opacity-40 disabled:cursor-not-allowed
+                    "
+                />
 
-                <button type="submit"
+                <button
+                    type="submit"
                     disabled={disabled || !inputValue.trim()}
-                    className="px-6 py-3 rounded-xl font-semibold text-sm bg-linear-to-r from-violet-600 to-blue-500 text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:cursor-not-allowed shrink-0">
-                    Send
+                    className="
+                        shrink-0 px-4 py-2
+                        bg-(--accent-bg)] text-(--accent-fg)]
+                        rounded-[3px] text-[15px] tracking-widest
+                        disabled:opacity-40 disabled:cursor-not-allowed
+                        cursor-pointer
+                    "
+                >
+                    SEND
                 </button>
             </form>
+
         </div>
     );
 }
