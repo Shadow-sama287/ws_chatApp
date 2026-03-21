@@ -31,7 +31,7 @@ function JoinRoomModal({ isOpen, onClose, onJoinRoom }: Props) {
                     CONNECT
                 </h2>
                 <p className="text-sm text-(--text-muted)] mb-6 tracking-wide">
-                    enter display name and room id
+                    Enter a Username and the roomId to Join
                 </p>
 
                 <form
@@ -63,7 +63,7 @@ function JoinRoomModal({ isOpen, onClose, onJoinRoom }: Props) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-5 py-2 bg-transparent border border-(--border)] rounded-[3px] text-(--text-muted)] text-sm tracking-widest hover:border-(--border-hi)] hover:text-(--text-main)] transition-colors cursor-pointer"
+                            className="px-5 py-2 bg-transparent border border-var[(--border)] rounded-[3px] text-var[(--text-muted)] text-sm tracking-widest hover:border-var[(--border-hi)] hover:text-var[(--text-main)] transition-colors cursor-pointer"
                         >
                             CANCEL
                         </button>
@@ -71,7 +71,7 @@ function JoinRoomModal({ isOpen, onClose, onJoinRoom }: Props) {
                         <button
                             type="submit"
                             disabled={!roomId.trim() || !username.trim()}
-                            className="px-5 py-2 bg-(--accent-bg)] text-(--accent-fg)] rounded-[3px] text-sm tracking-widest disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            className="px-5 py-2 bg-var[(--accent-bg)] text-var[    (--accent-fg)] rounded-[3px] border text-sm tracking-widest disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer disabled:border"
                         >
                             JOIN
                         </button>

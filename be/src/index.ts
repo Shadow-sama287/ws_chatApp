@@ -1,6 +1,8 @@
 import { WebSocketServer, WebSocket } from "ws";
 
-const ws = new WebSocketServer({ port: 8080 });
+const PORT = parseInt(process.env.PORT || "8080");
+const ws = new WebSocketServer({ port: PORT });
+console.log(`WebSocket server running on port ${PORT}`);
 
 interface User {
     socket: WebSocket;

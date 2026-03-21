@@ -38,7 +38,8 @@ function App() {
       return prev.find((r) => r.id === roomId) ? prev : [...prev, { id: roomId, name: roomId }]
     });
 
-    const ws = new WebSocket("ws://localhost:8080");
+    const wsUrl = import.meta.env.VITE_WS_URL || "ws://localhost:8080";
+    const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
 
     ws.onopen = () => {
