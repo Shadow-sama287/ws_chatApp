@@ -114,7 +114,7 @@ function App() {
 
       onSendMessage={sendMessage}
 
-      onSelectRoom={(roomId) => joinRoom(roomId, myUsernameRef.current)}
+      onSelectRoom={(roomId: string) => joinRoom(roomId, myUsernameRef.current)}
 
       onOpenModal={() => setShowModal(true)}
       onCloseModal={() => setShowModal(false)}
