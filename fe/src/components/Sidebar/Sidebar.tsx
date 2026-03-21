@@ -10,55 +10,62 @@ interface Props {
 
 function Sidebar({ rooms, currentRoom, members, onSelectRoom, onOpenModal }: Props) {
     return (
-        <div className="flex flex-col h-full bg-(--bg-panel)]">
+        <div className="flex flex-col h-full bg-[var(--bg-panel)]">
 
-            {/* Logo / App Name */}
-            <div className="h-[50px] flex items-center gap-2 px-4 border-b border-(--border)]">
-                <span className="text-xl">🕹️</span>
-                <span className="text-(--text-main)] text-lg tracking-widest">
-                    CHAT
+            {/* ── App Name / Logo ─────────────────── */}
+            <div className="h-[39px] flex items-center pl-2 border-b border-[var(--border)] shrink-0">
+                <span className="text-[var(--text-main)] text-lg tracking-[2px]">
+                    ArcadeCHAT
                 </span>
             </div>
 
-            {/* Room List */}
-            <div className="flex-1 overflow-y-auto p-2 border-b border-(--border)]">
-                <div className="text-[10px] tracking-[3px] text-(--text-muted)] uppercase px-2 py-2">
+            {/* ── Rooms Section ───────────────────── */}
+            <div className="flex-1 overflow-y-auto border-b border-[var(--border)]">
+                <div className="px-2 pt-2 pb-1 text-[12px] tracking-[3px] text-[var(--text-muted)] uppercase">
                     Rooms
                 </div>
-                <RoomList
-                    rooms={rooms}
-                    currentRoom={currentRoom}
-                    onSelectRoom={onSelectRoom}
-                />
+                <div className="pb-2">
+                    <RoomList
+                        rooms={rooms}
+                        currentRoom={currentRoom}
+                        onSelectRoom={onSelectRoom}
+                    />
+                </div>
             </div>
 
-            {/* Members List */}
+            {/* ── Users Section (only when in a room) */}
             {currentRoom && members.length > 0 && (
-                <div className="max-h-[35%] overflow-y-auto p-2 border-b border-(--border)]">
-                    <div className="text-[10px] tracking-[3px] text-(--text-muted)] uppercase px-2 py-2">
+                <div className="max-h-[40%] overflow-y-auto border-b border-[var(--border)] shrink-0">
+                    <div className="px-2 pt-2 pb-1 text-[12px] tracking-[3px] text-[var(--text-muted)] uppercase">
                         Users — {members.length}
                     </div>
-                    <div>
+                    <div className="pb-2">
                         {members.map((name) => (
                             <div
                                 key={name}
-                                className="flex items-center gap-2 px-2 py-1 text-xs text-(--text-main)]"
+                                className="flex items-center gap-2 px-0.5 text-sm text-[var(--text-main)]"
                             >
-                                <span className="text-(--text-muted)]">›</span>
-                                {name}
+                                <span className="text-[var(--text-muted)] text-xs">›</span>
+                                <span className="tracking-wide">{name}</span>
                             </div>
                         ))}
                     </div>
                 </div>
             )}
 
-            {/* Join Room Button */}
-            <div className="p-3 mt-auto">
+            {/* ── Join Room Button ─────────────────── */}
+            <div className="p-1 shrink-0">
                 <button
                     onClick={onOpenModal}
-                    className="w-full py-2 border border-(--border)] text-(--text-muted)] text-sm tracking-widest hover:border-(--border-hi)] hover:text-(--text-main)] transition-colors cursor-pointer"
+                    className="
+                        w-full py-2 px-5
+                        border border-[var(--border)]
+                        text-[var(--text-muted)] text-xs tracking-[2px] uppercase
+                        hover:border-[var(--border-hi)] hover:text-[var(--text-main)]
+                        transition-colors cursor-pointer
+                    "
                 >
-                    + JOIN
+                    + Join Another Room
                 </button>
             </div>
 

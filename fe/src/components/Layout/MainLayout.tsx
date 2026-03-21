@@ -8,10 +8,26 @@ interface Props {
 
 function MainLayout({ sidebar, header, children }: Props) {
     return (
-        <div className="w-[680px] h-[88vh] max-h-[720px] flex flex-col bg-(--bg-card)] border border-(--border)] overflow-hidden">
-            <div className="col-start-1 row-start-1 row-span-2">{sidebar}</div>
-            <div className="shrink-0">{header}</div>
-            <div className="flex-1 overflow-hidden flex flex-col">{children}</div>
+        <div className="
+            w-[900px] h-[88vh] max-h-[720px]
+            grid grid-cols-[220px_1fr] grid-rows-[auto_1fr]
+            bg-[var(--bg-card)] border border-[var(--border)]
+            overflow-hidden
+        ">
+            {/* ── Sidebar column — spans both rows ── */}
+            <div className="col-start-1 row-start-1 row-span-2 border-r border-[var(--border)] overflow-hidden">
+                {sidebar}
+            </div>
+
+            {/* ── Header — top of right column ─────── */}
+            <div className="col-start-2 row-start-1">
+                {header}
+            </div>
+
+            {/* ── Chat content — bottom of right column */}
+            <div className="col-start-2 row-start-2 overflow-hidden">
+                {children}
+            </div>
         </div>
     );
 }

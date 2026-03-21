@@ -10,7 +10,7 @@ function Message({ text, sender, timestamp, isMe, isSystem }: MessageProps) {
 
     if (isSystem) {
         return (
-            <div className="text-center py-1 text-[12px] text-(--text-muted)] italic">
+            <div className="text-center py-1 text-[12px] text-[var(--text-muted)] italic">
                 — {text} —
             </div>
         );
@@ -22,24 +22,24 @@ function Message({ text, sender, timestamp, isMe, isSystem }: MessageProps) {
     });
 
     const bubbleClass = isMe
-        ? "bg-(--accent-bg)] text-(--accent-fg)]"
-        : "bg-(--bg-panel)] text-(--text-main)] border border-(--border)]";
+        ? "bg-[var(--accent-bg)] text-[var(--accent-fg)] border border-[var(--border)]"
+        : "bg-[var(--bg-panel)] text-[var(--text-main)] border border-[var(--border)]";
 
     return (
         <div className={`animate-slide-up flex mb-1 ${isMe ? 'justify-end' : 'justify-start'}`}>
 
-            <div className={`max-w-[75%] px-3 py-2 rounded-[3px] text-[15px] leading-snug ${bubbleClass}`}>
+            <div className={`max-w-[75%] px-2 py-0.5 rounded-[3px] text-[15px] leading-snug ${bubbleClass}`}>
 
                 {/* Sender label — only on received messages */}
                 {!isMe && (
-                    <div className="text-[11px] text-(--text-muted)] mb-0.5 tracking-wide">
+                    <div className="text-[11px] text-[var(--sender-tag)] tracking-wide">
                         {sender}
                     </div>
                 )}
 
                 <p className="m-0 wrap-words">{text}</p>
 
-                <span className="block text-right text-[11px] mt-1 opacity-40">
+                <span className="block text-right text-[11px] opacity-40">
                     {timeString}
                 </span>
 

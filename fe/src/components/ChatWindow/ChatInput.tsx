@@ -27,7 +27,7 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
                     disabled={disabled}
                     placeholder={disabled ? "join a room first..." : "type a message..."}
                     className="
-                        flex-1 px-3 py-2
+                        flex-1 px-2 py-1
                         bg-(--bg-card)]
                         border border-(--border)]
                         focus:border-(--border-hi)]
@@ -42,7 +42,7 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
                     type="submit"
                     disabled={disabled || !inputValue.trim()}
                     className="
-                        shrink-0 px-4 py-2
+                        shrink-0 px-2
                         bg-(--accent-bg)] text-(--accent-fg)]
                         rounded-[3px] text-[15px] tracking-widest
                         disabled:opacity-40 disabled:cursor-not-allowed
