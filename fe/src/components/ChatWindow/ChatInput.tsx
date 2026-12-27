@@ -9,12 +9,12 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
     const [inputValue, setInputValue] = useState<string>("");
 
     return (
-        <div className="shrink-0 px-4 py-3 border-t border-(--border)] bg-(--bg-panel)]">
+        <div className="shrink-0 px-4 py-3 border-t border-[var(--border)] bg-[var(--bg-panel)]">
 
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    if (!inputValue.trim()) return;
+                    if (disabled || !inputValue.trim()) return;
                     onSendMessage(inputValue.trim());
                     setInputValue("");
                 }}
@@ -25,14 +25,15 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     disabled={disabled}
-                    placeholder={disabled ? "join a room first..." : "type a message..."}
+                    maxLength={1000}
+                    placeholder={disabled ? "connecting..." : "type a message..."}
                     className="
                         flex-1 px-2 py-1
-                        bg-(--bg-card)]
-                        border border-(--border)]
-                        focus:border-(--border-hi)]
+                        bg-[var(--bg-card)]
+                        border border-[var(--border)]
+                        focus:border-[var(--border-hi)]
                         rounded-[3px]
-                        text-(--text-main)] text-[15px]
+                        text-[var(--text-main)] text-[15px]
                         outline-none transition-colors
                         disabled:opacity-40 disabled:cursor-not-allowed
                     "
@@ -42,8 +43,8 @@ function ChatInput({ onSendMessage, disabled }: ChatInputProps) {
                     type="submit"
                     disabled={disabled || !inputValue.trim()}
                     className="
-                        shrink-0 px-2
-                        bg-(--accent-bg)] text-(--accent-fg)]
+                        shrink-0 px-3 py-1
+                        bg-[var(--accent-bg)] text-[var(--accent-fg)]
                         rounded-[3px] text-[15px] tracking-widest
                         disabled:opacity-40 disabled:cursor-not-allowed
                         cursor-pointer

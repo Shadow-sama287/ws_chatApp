@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChatPage from './pages/ChatPage';
 
 export interface ChatMessage {
@@ -15,6 +15,58 @@ export interface Room {
   name: string;
 }
 
+const MAX_MESSAGES = 300;
+
+function generateId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
+
+function resolveWsUrl(): { url: string | null; error: string | null } {
+  const configured = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+
+  if (!configured) {
+    if (import.meta.env.DEV) {
+      return { url: "ws://localhost:8080", error: null };
+    }
+    return {
+      url: null,
+      error: "WebSocket server URL (VITE_WS_URL) is not configured for production.",
+    };
+  }
+
+  let normalized = configured;
+  if (normalized.startsWith("https://")) {
+    normalized = "wss://" + normalized.slice("https://".length);
+  } else if (normalized.startsWith("http://")) {
+    normalized = "ws://" + normalized.slice("http://".length);
+  }
+
+  if (
+    typeof window !== "undefined" &&
+    window.location.protocol === "https:" &&
+    normalized.startsWith("ws://")
+  ) {
+    normalized = "wss://" + normalized.slice("ws://".length);
+  }
+
+  if (!normalized.startsWith("ws://") && !normalized.startsWith("wss://")) {
+    return {
+      url: null,
+      error: `Invalid WebSocket URL: "${configured}". Must start with ws:// or wss://.`,
+    };
+  }
+
+  return { url: normalized, error: null };
+}
+
+function appendCapped(prev: ChatMessage[], next: ChatMessage): ChatMessage[] {
+  const updated = [...prev, next];
+  return updated.length > MAX_MESSAGES ? updated.slice(-MAX_MESSAGES) : updated;
+}
+
 function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -22,71 +74,171 @@ function App() {
   const [members, setMembers] = useState<string[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [showModal, setShowModal] = useState(true); // true = open on first load
+  const [error, setError] = useState<string | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
-
   const myUsernameRef = useRef<string>("");
+  const myUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+    };
+  }, []);
 
   function joinRoom(roomId: string, username: string) {
-    if (wsRef.current) wsRef.current.close();
+    const cleanRoomId = roomId.trim();
+    const cleanUsername = username.trim();
+    if (!cleanRoomId || !cleanUsername) return;
 
+    const { url: wsUrl, error: urlError } = resolveWsUrl();
+    if (!wsUrl) {
+      setError(urlError || "Unable to resolve WebSocket URL.");
+      setIsConnected(false);
+      return;
+    }
+
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+
+    setError(null);
     setMessages([]);
-    setCurrentRoom(roomId);
-    myUsernameRef.current = username;
+    setMembers([]);
+    setIsConnected(false);
+    setCurrentRoom(cleanRoomId);
+    myUsernameRef.current = cleanUsername;
+    myUserIdRef.current = null;
 
-    setRooms((prev) => {
-      return prev.find((r) => r.id === roomId) ? prev : [...prev, { id: roomId, name: roomId }]
-    });
+    setRooms((prev) =>
+      prev.find((r) => r.id === cleanRoomId)
+        ? prev
+        : [...prev, { id: cleanRoomId, name: cleanRoomId }]
+    );
 
-    const wsUrl = import.meta.env.VITE_WS_URL || "ws://localhost:8080";
-    const ws = new WebSocket(wsUrl);
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to create WebSocket connection.";
+      setError(msg);
+      setIsConnected(false);
+      return;
+    }
+
     wsRef.current = ws;
 
     ws.onopen = () => {
+      if (wsRef.current !== ws) return;
       setIsConnected(true);
+      setError(null);
       ws.send(
         JSON.stringify({
           type: "join",
-          payload: { roomId, username }
+          payload: { roomId: cleanRoomId, username: cleanUsername }
         })
       );
     };
 
-    ws.onclose = () => setIsConnected(false);
+    ws.onerror = () => {
+      if (wsRef.current !== ws) return;
+      setError("Connection error. Could not reach the chat server.");
+    };
+
+    ws.onclose = () => {
+      if (wsRef.current !== ws) return;
+      setIsConnected(false);
+    };
 
     ws.onmessage = (e) => {
-      const data = JSON.parse(e.data);
+      if (wsRef.current !== ws) return;
 
-      if (data.type === "chat") {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            text: data.payload.message,
-            sender: data.payload.sender,
-            timestamp: Date.now(),
-            isMe: data.payload.sender === myUsernameRef.current,
-            isSystem: false,
-          },
-        ]);
+      let data: unknown;
+      try {
+        data = JSON.parse(typeof e.data === "string" ? e.data : "");
+      } catch {
+        return;
       }
 
-      if (data.type === "system") {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            text: data.payload.message,
+      if (typeof data !== "object" || data === null) return;
+      const msg = data as { type?: unknown; payload?: Record<string, unknown> };
+      const payload =
+        typeof msg.payload === "object" && msg.payload !== null
+          ? msg.payload
+          : null;
+
+      if (msg.type === "welcome" && payload) {
+        if (typeof payload.userId === "string") {
+          myUserIdRef.current = payload.userId;
+        }
+        return;
+      }
+
+      if (msg.type === "chat" && payload) {
+        const text = payload.message;
+        const sender = payload.sender;
+        const senderId = payload.senderId;
+        if (typeof text !== "string" || typeof sender !== "string") return;
+
+        const id = generateId();
+        const isMe =
+          typeof senderId === "string" && myUserIdRef.current
+            ? senderId === myUserIdRef.current
+            : sender === myUsernameRef.current;
+
+        setMessages((prev) =>
+          appendCapped(prev, {
+            id,
+            text,
+            sender,
+            timestamp: Date.now(),
+            isMe,
+            isSystem: false,
+          })
+        );
+        return;
+      }
+
+      if (msg.type === "system" && payload) {
+        const text = payload.message;
+        if (typeof text !== "string") return;
+
+        const id = generateId();
+        setMessages((prev) =>
+          appendCapped(prev, {
+            id,
+            text,
             sender: "system",
             timestamp: Date.now(),
             isMe: false,
             isSystem: true,
-          },
-        ]);
+          })
+        );
+        return;
       }
 
-      if (data.type === "members") {
-        setMembers(data.payload.members);
+      if (msg.type === "members" && payload) {
+        if (!Array.isArray(payload.members)) return;
+        const validMembers = payload.members.filter(
+          (m): m is string => typeof m === "string"
+        );
+        setMembers(validMembers);
+        return;
+      }
+
+      if (msg.type === "error" && payload) {
+        const errMsg =
+          typeof payload.message === "string"
+            ? payload.message
+            : "Server returned an error.";
+        setError(errMsg);
+        if (payload.code === "USERNAME_TAKEN") {
+          setShowModal(true);
+        }
       }
     };
 
@@ -94,11 +246,16 @@ function App() {
   }
 
   function sendMessage(text: string) {
-    if (!wsRef.current) return;
+    const clean = text.trim();
+    if (!clean) return;
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      setError("Not connected to the server.");
+      return;
+    }
     wsRef.current.send(
       JSON.stringify({
         type: "chat",
-        payload: { message: text }
+        payload: { message: clean }
       })
     );
   }
@@ -111,11 +268,10 @@ function App() {
       members={members}
       isConnected={isConnected}
       showModal={showModal}
-
+      error={error}
+      onDismissError={() => setError(null)}
       onSendMessage={sendMessage}
-
       onSelectRoom={(roomId: string) => joinRoom(roomId, myUsernameRef.current)}
-
       onOpenModal={() => setShowModal(true)}
       onCloseModal={() => setShowModal(false)}
       onJoinRoom={joinRoom}
