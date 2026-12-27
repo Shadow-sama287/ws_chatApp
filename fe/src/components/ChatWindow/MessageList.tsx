@@ -17,10 +17,9 @@ interface Props {
 function MessageList({ messages }: Props) {
     const bottomRef = useRef<HTMLDivElement>(null);
 
-    useEffect(
-        () => bottomRef.current?.scrollIntoView({ behavior: "smooth" }),
-        [messages]
-    );
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages]);
 
     return (
         <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-1">

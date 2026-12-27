@@ -80,24 +80,24 @@ ws-chatapp/
 
 ### 3.1 Tech Stack
 
-| Package          | Role                                      |
-|------------------|-------------------------------------------|
-| `ws`             | Bare WebSocket server (RFC 6455)          |
-| `typescript`     | Type safety                               |
-| `tsc --watch`    | Live TypeScript compilation               |
-| `node --watch`   | Live server restart on dist changes       |
-| `concurrently`   | Run both watchers in parallel with `npm run dev` |
+| Package        | Role                                             |
+| -------------- | ------------------------------------------------ |
+| `ws`           | Bare WebSocket server (RFC 6455)                 |
+| `typescript`   | Type safety                                      |
+| `tsc --watch`  | Live TypeScript compilation                      |
+| `node --watch` | Live server restart on dist changes              |
+| `concurrently` | Run both watchers in parallel with `npm run dev` |
 
 ### 3.2 Data Model
 
 ```ts
 interface User {
-    socket: WebSocket;   // the live WS connection handle
-    room:   string;      // current room ID (e.g. "lobby")
-    username: string;    // display name chosen by the user
+  socket: WebSocket; // the live WS connection handle
+  room: string; // current room ID (e.g. "lobby")
+  username: string; // display name chosen by the user
 }
 
-let allSockets: User[] = [];  // the only "database"
+let allSockets: User[] = []; // the only "database"
 ```
 
 `allSockets` is a flat array. There is no `Room` class — a room is just a shared string. All operations that involve a room loop-and-filter this array.
@@ -106,18 +106,18 @@ let allSockets: User[] = [];  // the only "database"
 
 #### Client → Server
 
-| `type`   | Payload fields             | When sent                          |
-|----------|----------------------------|------------------------------------|
-| `"join"` | `roomId`, `username`       | When user submits the Join Room modal |
-| `"chat"` | `message`                  | When user submits the chat input   |
+| `type`   | Payload fields       | When sent                             |
+| -------- | -------------------- | ------------------------------------- |
+| `"join"` | `roomId`, `username` | When user submits the Join Room modal |
+| `"chat"` | `message`            | When user submits the chat input      |
 
 #### Server → Client (broadcast)
 
-| `type`      | Payload fields             | Who receives it                    |
-|-------------|----------------------------|------------------------------------|
-| `"chat"`    | `message`, `sender`        | All users in the same room         |
-| `"system"`  | `message`                  | All users in the same room (join/leave notifications) |
-| `"members"` | `members` (string[])       | All users in the same room (member list refresh) |
+| `type`      | Payload fields       | Who receives it                                       |
+| ----------- | -------------------- | ----------------------------------------------------- |
+| `"chat"`    | `message`, `sender`  | All users in the same room                            |
+| `"system"`  | `message`            | All users in the same room (join/leave notifications) |
+| `"members"` | `members` (string[]) | All users in the same room (member list refresh)      |
 
 ### 3.4 Event Flow
 
@@ -148,11 +148,11 @@ Client disconnects
 
 ### 3.5 Helper Functions
 
-| Function              | Purpose                                                         |
-|-----------------------|-----------------------------------------------------------------|
-| `getUsersInRoom(id)`  | Returns `string[]` of usernames in a room                       |
-| `broadCastMembers(id)`| Sends `"members"` frame to everyone in the room                 |
-| `boradcastSystem(id)` | Sends `"system"` frame (join/leave notices) to everyone in room |
+| Function               | Purpose                                                         |
+| ---------------------- | --------------------------------------------------------------- |
+| `getUsersInRoom(id)`   | Returns `string[]` of usernames in a room                       |
+| `broadCastMembers(id)` | Sends `"members"` frame to everyone in the room                 |
+| `boradcastSystem(id)`  | Sends `"system"` frame (join/leave notices) to everyone in room |
 
 > **Note:** `boradcastSystem` is a typo in the source — it's `broadcast` with a transposed `a` and `o`. Kept as-is for now.
 
@@ -162,12 +162,12 @@ Client disconnects
 
 ### 4.1 Tech Stack
 
-| Package             | Role                                               |
-|---------------------|----------------------------------------------------|
-| `react` + `react-dom` | UI framework                                     |
-| `vite`              | Dev server + bundler                               |
-| `tailwindcss v4`    | Utility-first CSS (via `@tailwindcss/vite` plugin) |
-| `typescript`        | Type safety                                        |
+| Package               | Role                                               |
+| --------------------- | -------------------------------------------------- |
+| `react` + `react-dom` | UI framework                                       |
+| `vite`                | Dev server + bundler                               |
+| `tailwindcss v4`      | Utility-first CSS (via `@tailwindcss/vite` plugin) |
+| `typescript`          | Type safety                                        |
 
 ### 4.2 Design System (`src/index.css`)
 
@@ -213,6 +213,7 @@ App.tsx  (single source of truth)
 ```
 
 **Why `useRef` for WS and username?**
+
 - `wsRef` avoids stale-closure bugs in `onmessage` / `onclose` callbacks.
 - `myUsernameRef` lets `onmessage` compare `sender === me` without re-rendering on every check.
 
@@ -237,20 +238,20 @@ App.tsx
 
 ### 4.5 Component Responsibilities
 
-| Component         | Key Responsibility                                                  |
-|-------------------|---------------------------------------------------------------------|
-| `App.tsx`         | Owns all state; manages the WebSocket lifecycle                     |
-| `ChatPage.tsx`    | Assembles layout slots; passes props through to children            |
-| `MainLayout.tsx`  | Fixed-size container (`680px × 88vh`); provides sidebar/header/body slots |
-| `Header.tsx`      | Displays current room name + `● online / ○ offline` indicator       |
-| `Sidebar.tsx`     | Renders room list, member list, and "+ JOIN" button                 |
-| `RoomList.tsx`    | Maps `rooms[]` → `<RoomItem>`                                       |
-| `RoomItem.tsx`    | Single clickable room entry; highlights the active room             |
-| `ChatWindow.tsx`  | Conditional empty-state or message area; composes MessageList + ChatInput |
-| `MessageList.tsx` | Scrollable list; auto-scrolls to bottom on new messages via `useRef` |
-| `Message.tsx`     | Single message bubble; handles `isMe` alignment and `isSystem` inline notice |
-| `ChatInput.tsx`   | Controlled input + form; calls `onSendMessage` and clears itself    |
-| `JoinRoomModal.tsx` | Overlay form for entering username + room ID; fires `onJoinRoom`  |
+| Component           | Key Responsibility                                                           |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `App.tsx`           | Owns all state; manages the WebSocket lifecycle                              |
+| `ChatPage.tsx`      | Assembles layout slots; passes props through to children                     |
+| `MainLayout.tsx`    | Fixed-size container (`680px × 88vh`); provides sidebar/header/body slots    |
+| `Header.tsx`        | Displays current room name + `● online / ○ offline` indicator                |
+| `Sidebar.tsx`       | Renders room list, member list, and "+ JOIN" button                          |
+| `RoomList.tsx`      | Maps `rooms[]` → `<RoomItem>`                                                |
+| `RoomItem.tsx`      | Single clickable room entry; highlights the active room                      |
+| `ChatWindow.tsx`    | Conditional empty-state or message area; composes MessageList + ChatInput    |
+| `MessageList.tsx`   | Scrollable list; auto-scrolls to bottom on new messages via `useRef`         |
+| `Message.tsx`       | Single message bubble; handles `isMe` alignment and `isSystem` inline notice |
+| `ChatInput.tsx`     | Controlled input + form; calls `onSendMessage` and clears itself             |
+| `JoinRoomModal.tsx` | Overlay form for entering username + room ID; fires `onJoinRoom`             |
 
 ### 4.6 Data Flow for Sending a Message
 
@@ -283,31 +284,35 @@ MessageList re-renders → Message bubble appears (right-aligned if isMe)
 ## 5. Running Locally
 
 ### Backend
+
 ```bash
 cd be
 npm install
 npm run dev          # tsc --watch + node --watch dist/index.js
 ```
+
 Server starts on **ws://localhost:8080**.
 
 ### Frontend
+
 ```bash
 cd fe
 npm install
 npm run dev          # vite dev server
 ```
+
 Frontend starts on **http://localhost:5173**.
 
 ---
 
 ## 6. Key Design Decisions
 
-| Decision | Rationale |
-|---|---|
-| Single `index.ts` for the entire backend | This is a learning/portfolio project; no need to split into routes, controllers, etc. |
-| In-memory `allSockets[]` array | No persistence required; keeps setup zero-dependency (no Redis, no DB) |
-| All state in `App.tsx` (no context/store) | Small enough that prop-drilling is fine; keeps the component graph explicit and easy to trace |
-| `useRef` for WebSocket and username | Avoids stale closures in async WS callbacks without triggering unnecessary re-renders |
-| Server echoes chat back to sender | Simplifes the "is this my own message?" logic — sender client also receives the broadcast and marks it `isMe: true` via username comparison |
-| CSS custom properties + Tailwind v4 | Design tokens stay in one place (`index.css`); Tailwind is used for layout/spacing utilities |
-| `VT323` font | Gives the app an 8-bit aesthetic; consistent with the retro/arcade theme |
+| Decision                                  | Rationale                                                                                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single `index.ts` for the entire backend  | This is a learning/portfolio project; no need to split into routes, controllers, etc.                                                       |
+| In-memory `allSockets[]` array            | No persistence required; keeps setup zero-dependency (no Redis, no DB)                                                                      |
+| All state in `App.tsx` (no context/store) | Small enough that prop-drilling is fine; keeps the component graph explicit and easy to trace                                               |
+| `useRef` for WebSocket and username       | Avoids stale closures in async WS callbacks without triggering unnecessary re-renders                                                       |
+| Server echoes chat back to sender         | Simplifes the "is this my own message?" logic — sender client also receives the broadcast and marks it `isMe: true` via username comparison |
+| CSS custom properties + Tailwind v4       | Design tokens stay in one place (`index.css`); Tailwind is used for layout/spacing utilities                                                |
+| `VT323` font                              | Gives the app an 8-bit aesthetic; consistent with the retro/arcade theme                                                                    |
