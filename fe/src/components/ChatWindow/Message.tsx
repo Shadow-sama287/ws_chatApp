@@ -37,7 +37,7 @@ function Message({ text, sender, timestamp, isMe, isSystem }: MessageProps) {
                     </div>
                 )}
 
-                <p className="m-0 wrap-words">{text}</p>
+                <p className="m-0 break-words">{text}</p>
 
                 <span className="block text-right text-[11px] opacity-40">
                     {timeString}

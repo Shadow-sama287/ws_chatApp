@@ -1,7 +1,8 @@
+import type { Room } from "../../App";
 import RoomList from "./RoomList";
 
 interface Props {
-    rooms: any[];
+    rooms: Room[];
     currentRoom: string | null;
     members: string[];
     onSelectRoom: (id: string) => void;
@@ -40,9 +41,9 @@ function Sidebar({ rooms, currentRoom, members, onSelectRoom, onOpenModal }: Pro
                         Users — {members.length}
                     </div>
                     <div className="pb-2">
-                        {members.map((name) => (
+                        {members.map((name, idx) => (
                             <div
-                                key={name}
+                                key={`${name}-${idx}`}
                                 className="flex items-center gap-2 px-0.5 text-sm text-[var(--text-main)]"
                             >
                                 <span className="text-[var(--text-muted)] text-xs">›</span>
