@@ -79,6 +79,7 @@ function App() {
   const wsRef = useRef<WebSocket | null>(null);
   const myUsernameRef = useRef<string>("");
   const myUserIdRef = useRef<string | null>(null);
+  const pendingRoomRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -94,6 +95,33 @@ function App() {
     const cleanUsername = username.trim();
     if (!cleanRoomId || !cleanUsername) return;
 
+    // Already connected and in this exact room with the same username
+    if (
+      wsRef.current &&
+      wsRef.current.readyState === WebSocket.OPEN &&
+      currentRoom === cleanRoomId &&
+      myUsernameRef.current === cleanUsername
+    ) {
+      setShowModal(false);
+      setError(null);
+      return;
+    }
+
+    setError(null);
+    pendingRoomRef.current = cleanRoomId;
+    myUsernameRef.current = cleanUsername;
+
+    // Reuse the existing open WebSocket to avoid close/reopen race conditions
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(
+        JSON.stringify({
+          type: "join",
+          payload: { roomId: cleanRoomId, username: cleanUsername }
+        })
+      );
+      return;
+    }
+
     const { url: wsUrl, error: urlError } = resolveWsUrl();
     if (!wsUrl) {
       setError(urlError || "Unable to resolve WebSocket URL.");
@@ -106,19 +134,10 @@ function App() {
       wsRef.current = null;
     }
 
-    setError(null);
     setMessages([]);
     setMembers([]);
     setIsConnected(false);
-    setCurrentRoom(cleanRoomId);
-    myUsernameRef.current = cleanUsername;
     myUserIdRef.current = null;
-
-    setRooms((prev) =>
-      prev.find((r) => r.id === cleanRoomId)
-        ? prev
-        : [...prev, { id: cleanRoomId, name: cleanRoomId }]
-    );
 
     let ws: WebSocket;
     try {
@@ -175,6 +194,22 @@ function App() {
         if (typeof payload.userId === "string") {
           myUserIdRef.current = payload.userId;
         }
+        const joinedRoom =
+          typeof payload.roomId === "string"
+            ? payload.roomId
+            : pendingRoomRef.current;
+        setMessages([]);
+        setMembers([]);
+        if (joinedRoom) {
+          setCurrentRoom(joinedRoom);
+          setRooms((prev) =>
+            prev.find((r) => r.id === joinedRoom)
+              ? prev
+              : [...prev, { id: joinedRoom, name: joinedRoom }]
+          );
+        }
+        setError(null);
+        setShowModal(false);
         return;
       }
 
@@ -241,8 +276,6 @@ function App() {
         }
       }
     };
-
-    setShowModal(false);
   }
 
   function sendMessage(text: string) {

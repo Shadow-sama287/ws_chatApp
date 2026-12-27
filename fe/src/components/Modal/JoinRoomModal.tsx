@@ -46,7 +46,6 @@ function JoinRoomModal({ isOpen, error, onClose, onJoinRoom }: Props) {
                         e.preventDefault();
                         if (!roomId.trim() || !username.trim()) return;
                         onJoinRoom(roomId.trim(), username.trim());
-                        setRoomId("");
                     }}
                     className="flex flex-col gap-3"
                 >

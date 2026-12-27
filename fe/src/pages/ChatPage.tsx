@@ -62,7 +62,7 @@ function ChatPage(props: ChatPageProps) {
                     onSendMessage={props.onSendMessage}
                     currentRoom={props.currentRoom}
                     isConnected={props.isConnected}
-                    error={props.error}
+                    error={props.showModal ? null : props.error}
                     onDismissError={props.onDismissError}
                 />
             </MainLayout>
